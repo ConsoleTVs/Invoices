@@ -103,8 +103,8 @@ $invoice->taxRates([])->taxRate('VAT', 21);       // replace everything with one
 $invoice->taxRate('Handling', 2.5, 'fixed');      // add a rate to the existing ones
 ```
 
-`taxRate()` appends to the config defaults (one `0%` rate with an empty name), so call `taxRates([])` first when you
-do not want that row.
+`taxRate()` appends to the existing rates but first drops the shipped config placeholder (empty name, 0 tax), so
+no blank row appears; rates you configured yourself stay. Invoices that only have the placeholder do not print a tax row.
 
 ## Dates
 

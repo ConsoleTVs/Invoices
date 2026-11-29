@@ -180,6 +180,7 @@
                                 <td>{{ $invoice->subTotalPriceFormatted() }} {{ $invoice->formatCurrency()->symbol }}</td>
                             </tr>
                             @foreach($invoice->tax_rates as $tax_rate)
+                                @continue($invoice->isPlaceholderTaxRate($tax_rate))
                                 <tr>
                                     <td>
                                         <b>

@@ -36,7 +36,7 @@ Backward compatible: same namespace, public methods, template variables and conf
 ### Added
 
 * `paper($size, $orientation)` and the `paper` / `orientation` config keys.
-* `taxRates(array)`, `taxRate($name, $tax, $type)` and the `tax_rates()` alias.
+* `taxRates(array)`, `taxRate($name, $tax, $type)` and the `tax_rates()` alias. `taxRate()` drops the config placeholder rate (empty name, 0 tax), and the default template no longer prints a blank 0.00 tax row for it.
 * Empty lines in the business/customer panels, the `ID:` label and the item ID column (when no item has an id) are hidden.
 * `date_format` config, README sections for publishing, saving, paper, tax rates and security.
 * Pest + Testbench test suite and a GitHub Actions matrix (PHP 8.1-8.5, Laravel 10-13).

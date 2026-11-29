@@ -42,6 +42,14 @@ it('renders dates, items and totals in the default template', function () {
         ->not->toContain('<img');
 });
 
+it('does not render the placeholder tax row', function () {
+    $html = html(Invoice::make()->addItem('A', 1));
+
+    expect($html)->toContain('Subtotal')->toContain('TOTAL')
+        ->and(substr_count($html, '0.00 €'))->toBe(0)
+        ->and(substr_count($html, '<tr>'))->toBe(1 + 1 + 2); // items head, one item, subtotal, total
+});
+
 it('hides empty details, the id label and the id column', function () {
     $html = html(
         Invoice::make()->business(['name' => 'Acme'])->customer(['name' => 'Jane'])->addItem('Widget', 1)

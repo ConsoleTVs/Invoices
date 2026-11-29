@@ -621,6 +621,24 @@ class Invoice
     }
 
     /**
+     * Whether a tax rate is the shipped config placeholder: an empty name and a
+     * zero tax. Such a rate contributes nothing, so templates skip it and
+     * [taxRate()] discards it.
+     *
+     * @method isPlaceholderTaxRate
+     *
+     * @param array|object $tax_rate a rate with `name` and `tax`.
+     *
+     * @return bool
+     */
+    public function isPlaceholderTaxRate($tax_rate)
+    {
+        $tax_rate = (array) $tax_rate;
+
+        return trim((string) ($tax_rate['name'] ?? '')) === '' && (float) ($tax_rate['tax'] ?? 0) == 0;
+    }
+
+    /**
      * Line total: round(price * amount), the single rounding point of a line.
      *
      * @param string $price  normalized decimal string.

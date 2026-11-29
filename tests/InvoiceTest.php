@@ -122,6 +122,15 @@ it('adds tax rates fluently with a snake case alias', function () {
     ]);
 });
 
+it('drops the config placeholder rate on taxRate but keeps real ones', function () {
+    expect(Invoice::make()->taxRate('VAT', 21)->tax_rates)->toBe([
+        ['name' => 'VAT', 'tax' => 21, 'tax_type' => 'percentage'],
+    ]);
+
+    config(['invoices.tax_rates' => [['name' => 'IVA', 'tax' => 4, 'tax_type' => 'percentage']]]);
+    expect(Invoice::make()->taxRate('Fee', 1, 'fixed')->tax_rates)->toHaveCount(2);
+});
+
 it('rejects unknown tax types', function () {
     Invoice::make()->taxRate('X', 1, 'weird');
 })->throws(InvalidArgumentException::class);

@@ -302,11 +302,13 @@ trait Setters
     }
 
     /**
-     * Add one tax rate to the ones already present (including the config default).
+     * Add one tax rate to the ones already present. The config's placeholder
+     * rate (empty name and zero tax, see [isPlaceholderTaxRate()]) is dropped
+     * first; real configured rates stay.
      *
      * Example:
      *
-     *     $invoice->taxRates([])->taxRate('VAT', 21);
+     *     $invoice->taxRate('VAT', 21);
      *     $invoice->taxRate('Handling', 2.5, 'fixed');
      *
      * @method taxRate
@@ -324,6 +326,13 @@ trait Setters
         if (! in_array($type, ['percentage', 'fixed'], true)) {
             throw new InvalidArgumentException("Unknown tax type [$type]; use 'percentage' or 'fixed'.");
         }
+
+        // Drop the shipped config placeholder (empty name, 0 tax) so the first
+        // real rate is not displayed next to a blank 0.00 row.
+        $this->tax_rates = array_values(array_filter(
+            $this->tax_rates,
+            fn ($rate) => ! $this->isPlaceholderTaxRate($rate)
+        ));
 
         $this->tax_rates[] = ['name' => $name, 'tax' => $tax, 'tax_type' => $type];
 
