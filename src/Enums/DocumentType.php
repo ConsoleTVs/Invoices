@@ -32,6 +32,12 @@ enum DocumentType: string
         return Translate::label('types.'.$this->value);
     }
 
+    /** The translated label of the issue date: "Payment date" for receipts, "Date" for everything else. */
+    public function dateLabel(): string
+    {
+        return Translate::label($this === self::Receipt ? 'payment_date' : 'date');
+    }
+
     /** The translated label of the due date: "Valid until" for quotes, "Due date" for everything else. */
     public function dueDateLabel(): string
     {

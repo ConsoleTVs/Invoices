@@ -267,7 +267,7 @@ class Invoice implements Attachable, Htmlable, Responsable
         return static::make($name)->type(DocumentType::Quote);
     }
 
-    /** Start a receipt, the proof of a payment already made. See [quote()]. */
+    /** Start a receipt, the proof of a payment already made: the date reads "Payment date" and no due date is printed. See [quote()]. */
     public static function receipt(?string $name = null): static
     {
         return static::make($name)->type(DocumentType::Receipt);

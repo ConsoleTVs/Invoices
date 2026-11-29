@@ -1,5 +1,6 @@
 @php
     use ConsoleTVs\Invoices\Enums\Direction;
+    use ConsoleTVs\Invoices\Enums\DocumentType;
     use ConsoleTVs\Invoices\Enums\TaxType;
     use ConsoleTVs\Invoices\Support\Money;
 
@@ -164,8 +165,8 @@
                 @endif
             </div>
             <div class="column-second">
-                <b>{{ $label('date') }}:</b> {{ $invoice->formatDate($invoice->date) }}<br />
-                @if ($invoice->dueDate)
+                <b>{{ $invoice->type->dateLabel() }}:</b> {{ $invoice->formatDate($invoice->date) }}<br />
+                @if ($invoice->dueDate && $invoice->type !== DocumentType::Receipt)
                     <b>{{ $invoice->type->dueDateLabel() }}:</b> {{ $invoice->formatDate($invoice->dueDate) }}<br />
                 @endif
                 @if ($invoice->number)

@@ -16,6 +16,7 @@ return [
     ],
     'date' => 'Date',
     'due_date' => 'Date d\'échéance',
+    'payment_date' => 'Date de paiement',
     'valid_until' => 'Valable jusqu\'au',
     'number' => 'Numéro',
     'business_details' => 'Informations de l\'émetteur',

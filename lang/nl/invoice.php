@@ -16,6 +16,7 @@ return [
     ],
     'date' => 'Datum',
     'due_date' => 'Vervaldatum',
+    'payment_date' => 'Betaaldatum',
     'valid_until' => 'Geldig tot',
     'number' => 'Nummer',
     'business_details' => 'Gegevens verkoper',

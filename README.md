@@ -259,14 +259,14 @@ $invoice->decimals(3);       // 0 to 20, every rounding step and the printed amo
 ```php
 Invoice::make();                // "Invoice" (the default)
 Invoice::quote();               // "Quote", and "Valid until" instead of "Due date"
-Invoice::receipt();             // "Receipt"
+Invoice::receipt();             // "Receipt", "Payment date" and no due date
 Invoice::creditNote();          // "Credit note"
 Invoice::proforma();            // "Proforma invoice"
 Invoice::make()->type(DocumentType::Quote);
 Invoice::quote('Offer 12');     // an explicit heading wins over the type
 ```
 
-The type changes the default heading and the due date label, both translated. The calculations are the same for every
+The type changes the default heading and the date labels (quotes say "Valid until", receipts print "Payment date" and no due date), all translated. The calculations are the same for every
 type: a credit note is an invoice you build with the refunded lines.
 
 ## Status stamp

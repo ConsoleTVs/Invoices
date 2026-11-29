@@ -44,6 +44,14 @@ it('labels the due date "Valid until" on quotes only', function () {
         ->and(Invoice::quote()->dueDate(null)->toHtml())->not->toContain('Valid until');
 });
 
+it('prints a payment date and no due date on receipts', function () {
+    $html = Invoice::receipt()->dueDate(Carbon::parse('2026-04-05'))->date(Carbon::parse('2026-03-04'))->toHtml();
+
+    expect($html)->toContain('<b>Payment date:</b> Wednesday 4 March 2026')->not->toContain('Due date')->not->toContain('Sunday 5 April')
+        ->and(Invoice::receipt()->locale('es')->toHtml())->toContain('Fecha de pago')
+        ->and(Invoice::make()->toHtml())->not->toContain('Payment date');
+});
+
 it('translates headings and the quote date label', function () {
     $quote = Invoice::quote()->locale('es')->dueDate(Carbon::parse('2026-04-05'))->toHtml();
 

@@ -16,6 +16,7 @@ return [
     ],
     'date' => 'Datum',
     'due_date' => 'Fälligkeitsdatum',
+    'payment_date' => 'Zahlungsdatum',
     'valid_until' => 'Gültig bis',
     'number' => 'Nummer',
     'business_details' => 'Angaben zum Aussteller',

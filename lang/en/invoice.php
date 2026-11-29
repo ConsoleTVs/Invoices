@@ -16,6 +16,7 @@ return [
     ],
     'date' => 'Date',
     'due_date' => 'Due date',
+    'payment_date' => 'Payment date',
     'valid_until' => 'Valid until',
     'number' => 'Number',
     'business_details' => 'Business details',

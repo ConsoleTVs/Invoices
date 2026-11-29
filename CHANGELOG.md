@@ -40,7 +40,7 @@ See [UPGRADE.md](UPGRADE.md) for every change with before and after code.
 * Locale aware currency formatting (`money()`, `Number::currency()` with an exact fallback beyond float precision) and dates.
 * `font()` and the `font` config key; `direction()` and automatic right to left layout for `ar`, `fa`, `he`, `ur`.
 * `discount()` and `fee()` (taxable or not) with `discountTotal()`, `feeTotal()` and `taxBase()`.
-* Document types (`Invoice::quote()`, `receipt()`, `creditNote()`, `proforma()`, `type()`) and status stamps
+* Document types (`Invoice::quote()`, `receipt()` ("Payment date", no due date), `creditNote()`, `proforma()`, `type()`) and status stamps
   (`stamp()`, `paid()`, `void()`).
 * Exceptions `InvalidDirection`, `InvalidFont` and `InvalidAdjustment`.
 
