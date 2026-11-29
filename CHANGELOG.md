@@ -1,5 +1,44 @@
 # Changelog
 
+## [Unreleased]
+
+### 2.0.0 (breaking)
+
+See [UPGRADE.md](UPGRADE.md) for every change with before and after code.
+
+#### Changed
+
+* Requires PHP ^8.4, Laravel 12 or 13 and `nesbot/carbon` ^3.15. Laravel 10 and 11 and PHP 8.1 to 8.3 stay on 1.x.
+* Moved to `src/`. The main class is `ConsoleTVs\Invoices\Invoice`; `ConsoleTVs\Invoices\Classes\Invoice` remains as a
+  deprecated `class_alias`. Config is `config/invoices.php`, views are `resources/views`, currencies are
+  `resources/currencies.json`.
+* Fully typed (`declare(strict_types=1)`, native types, `#[\Override]`). Invoice state uses `protected(set)` properties:
+  readable by templates, writable only through fluent setters.
+* The API is camelCase: `dueDate()`, `withPagination()`, `duplicateHeader()`, `taxRates()`, and so on. The snake_case
+  methods are removed. `quantity` replaces `amount` / `ammount`.
+* Money lives in `Support\Money` and is string based end to end; formatting no longer goes through floats, so large
+  amounts keep every digit. Public `lineTotal()`, `subtotal()`, `tax()`, `taxTotal()`, `total()`, `format()`.
+* `PdfRenderer` (container bound, configured from `invoices.pdf.*`) replaces the static `PDF::generate()`. PHP
+  execution stays off and TLS stays verified.
+* The default `tax_rates` config is an empty list; the blank placeholder rate of 1.x configs is ignored.
+* The default template uses the new API and prints an item description when there is one.
+
+#### Added
+
+* `Item`, `TaxRate` and `Party` value objects (with `fromArray()` factories, so arrays keep working); `TaxType`,
+  `Orientation` and `Paper` enums.
+* `addItems()`, `output()`, `logo($url, $height)`, `Party` `email` and `extra` lines, item `description`.
+* `ConsoleTVs\Invoices\Facades\Invoice` facade (no global alias), `InvoiceFactory`, `Macroable`, `Conditionable` and `Tappable`.
+* Publish tags `invoices-config` and `invoices-views` (`invoices` still publishes both).
+* Specific exceptions under `Exceptions\`, all `InvalidArgumentException`s.
+* PHPStan level 9 (Larastan) and Pint, run in CI; CI on PHP 8.4 to 8.6 with Laravel 12 and 13.
+* `UPGRADE.md`, `AGENTS.md`, `CONTRIBUTING.md`, issue and pull request templates.
+
+#### Removed
+
+* The snake_case methods, `formatCurrency()`, `detailLines()`, `isPlaceholderTaxRate()`, `Classes\PDF` and
+  `Traits\Setters`.
+
 ## 1.9.0 - 2026-11-29
 
 Backward compatible: same namespace, public methods, template variables and config keys.

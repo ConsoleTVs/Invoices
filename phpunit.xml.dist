@@ -11,8 +11,7 @@
     </testsuites>
     <source>
         <include>
-            <directory>Classes</directory>
-            <directory>Traits</directory>
+            <directory>src</directory>
         </include>
     </source>
 </phpunit>

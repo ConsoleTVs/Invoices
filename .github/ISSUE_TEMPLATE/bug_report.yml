@@ -1,0 +1,52 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please check the [README](https://github.com/ConsoleTVs/Invoices#readme) and the
+        [upgrade guide](https://github.com/ConsoleTVs/Invoices/blob/main/UPGRADE.md) first. For security problems use a
+        [private advisory](https://github.com/ConsoleTVs/Invoices/security/advisories/new) instead.
+  - type: input
+    id: package-version
+    attributes:
+      label: Invoices version
+      description: Output of `composer show consoletvs/invoices`.
+      placeholder: "2.0.0"
+    validations:
+      required: true
+  - type: input
+    id: php-version
+    attributes:
+      label: PHP version
+      placeholder: "8.4.1"
+    validations:
+      required: true
+  - type: input
+    id: laravel-version
+    attributes:
+      label: Laravel version
+      placeholder: "12.x"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: The code that builds the invoice, the template if you published it, and any config you changed. A minimal example is best.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include errors and stack traces; attach the generated PDF if it helps.
+    validations:
+      required: true

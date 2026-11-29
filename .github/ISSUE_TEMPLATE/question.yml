@@ -1,0 +1,22 @@
+name: Question
+description: Ask how to use the package
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please read the [README](https://github.com/ConsoleTVs/Invoices#readme) first; it covers most questions.
+  - type: input
+    id: package-version
+    attributes:
+      label: Invoices version
+      placeholder: "2.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What are you trying to do, and what have you tried?
+    validations:
+      required: true

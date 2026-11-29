@@ -2,9 +2,10 @@
 
 ## Supported versions
 
-Only the latest 1.x release receives security fixes. 1.9.0 and later require
+Only the latest 2.x release receives security fixes. 1.9.0 and later require
 `dompdf/dompdf` ^3.1.6, because every older dompdf release has known
 vulnerabilities (chroot bypass, SVG local file read, denial of service).
+Applications that cannot move to PHP 8.4 and Laravel 12 should at least run 1.9.x.
 
 ## Reporting a vulnerability
 

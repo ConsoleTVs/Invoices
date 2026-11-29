@@ -1,16 +1,24 @@
 <?php
 
-// Covers rendering the default template to HTML and to a real PDF, plus save().
+declare(strict_types=1);
+
+// Covers rendering the default template to HTML and to a real PDF, plus output(), save() and streaming.
 
 use Carbon\Carbon;
-use ConsoleTVs\Invoices\Classes\Invoice;
-use ConsoleTVs\Invoices\Classes\PDF;
+use ConsoleTVs\Invoices\Invoice;
+use ConsoleTVs\Invoices\PdfRenderer;
 use Illuminate\Support\Facades\Storage;
+
+/** Render an invoice to a laid out dompdf document through the container's renderer. */
+function pdf(Invoice $invoice): Dompdf\Dompdf
+{
+    return app(PdfRenderer::class)->render($invoice);
+}
 
 /** Build an invoice with enough items to need several pages. */
 function longInvoice(bool $pagination): Invoice
 {
-    $invoice = Invoice::make()->with_pagination($pagination);
+    $invoice = Invoice::make()->withPagination($pagination);
     foreach (range(1, 120) as $i) {
         $invoice->addItem("Item $i", 1.5, 2, $i);
     }
@@ -20,12 +28,12 @@ function longInvoice(bool $pagination): Invoice
 
 it('renders dates, items and totals in the default template', function () {
     $html = html(
-        Invoice::make()->taxRates([])->taxRate('VAT', 21)
+        Invoice::make()->taxRate('VAT', 21)
             ->date(Carbon::parse('2026-03-04'))
-            ->due_date(Carbon::parse('2026-04-05'))
+            ->dueDate(Carbon::parse('2026-04-05'))
             ->number(77)
-            ->customer(['name' => 'Jane Roe', 'id' => 'X1'])
-            ->addItem('Widget', 10.25, 2, 'W-1')
+            ->customer(['name' => 'Jane Roe', 'id' => 'X1', 'email' => 'jane@example.com'])
+            ->addItem('Widget', 10.25, 2, 'W-1', description: 'Blue one')
             ->addItem('Gadget', 3, 1, 'G-1')
     );
 
@@ -33,20 +41,19 @@ it('renders dates, items and totals in the default template', function () {
         ->toContain('Wednesday 4 March 2026')
         ->toContain('Sunday 5 April 2026')
         ->toContain('Invoice #: </b> 77')
-        ->toContain('Widget')->toContain('W-1')
+        ->toContain('Widget')->toContain('W-1')->toContain('Blue one')
         ->toContain('10.25 €')->toContain('20.50 €')
         ->toContain('23.50 €')       // subtotal
         ->toContain('VAT (21%)')->toContain('4.94 €')
         ->toContain('28.44 €')       // total
-        ->toContain('Jane Roe')->toContain('ID: X1')
+        ->toContain('Jane Roe')->toContain('ID: X1')->toContain('jane@example.com')
         ->not->toContain('<img');
 });
 
-it('does not render the placeholder tax row', function () {
+it('does not render a tax row without tax rates', function () {
     $html = html(Invoice::make()->addItem('A', 1));
 
     expect($html)->toContain('Subtotal')->toContain('TOTAL')
-        ->and(substr_count($html, '0.00 €'))->toBe(0)
         ->and(substr_count($html, '<tr>'))->toBe(1 + 1 + 2); // items head, one item, subtotal, total
 });
 
@@ -59,9 +66,15 @@ it('hides empty details, the id label and the id column', function () {
         ->and(substr_count($html, '<br />'))->toBeLessThan(12);
 });
 
+it('shows a placeholder for missing parties', function () {
+    $html = html(Invoice::make()->business([])->addItem('A', 1));
+
+    expect($html)->toContain('No business details')->toContain('No customer details');
+});
+
 it('omits the due date and honors the date_format config', function () {
     config(['invoices.date_format' => 'YYYY-MM-DD']);
-    $html = html(Invoice::make()->due_date(null)->date(Carbon::parse('2026-03-04'))->addItem('A', 1));
+    $html = html(Invoice::make()->dueDate(null)->date(Carbon::parse('2026-03-04'))->addItem('A', 1));
 
     expect($html)->toContain('2026-03-04')->not->toContain('Due date');
 });
@@ -72,30 +85,30 @@ it('renders the logo only when set', function () {
 });
 
 it('renders a real PDF', function () {
-    $output = PDF::generate(Invoice::make()->paper('a4')->addItem('Widget', 10, 2)->number(1))->output();
+    $output = Invoice::make()->paper('a4')->addItem('Widget', 10, 2)->number(1)->output();
 
     expect($output)->not->toBeEmpty()->toStartWith('%PDF');
 });
 
 it('draws page numbers only when paginated and enabled', function () {
-    $with = PDF::generate(longInvoice(true));
-    $without = PDF::generate(longInvoice(false));
+    $with = pdf(longInvoice(true));
+    $without = pdf(longInvoice(false));
 
     expect($with->getCanvas()->get_page_count())->toBeGreaterThan(1)
-        ->and(strlen($with->output()))->toBeGreaterThan(strlen($without->output()));
+        ->and(strlen($with->output() ?? ''))->toBeGreaterThan(strlen($without->output() ?? ''));
 });
 
 it('does not paginate a single page invoice', function () {
-    $paginated = PDF::generate(Invoice::make()->with_pagination(true)->addItem('A', 1));
-    $plain = PDF::generate(Invoice::make()->with_pagination(false)->addItem('A', 1));
+    $paginated = pdf(Invoice::make()->withPagination(true)->addItem('A', 1));
+    $plain = pdf(Invoice::make()->withPagination(false)->addItem('A', 1));
 
     expect($paginated->getCanvas()->get_page_count())->toBe(1)
-        ->and(abs(strlen($paginated->output()) - strlen($plain->output())))->toBeLessThan(50);
+        ->and(abs(strlen($paginated->output() ?? '') - strlen($plain->output() ?? '')))->toBeLessThan(50);
 });
 
 it('keeps pagination settings per invoice within one request', function () {
     $sizes = array_map(
-        fn ($pagination) => strlen(PDF::generate(longInvoice($pagination))->output()),
+        fn (bool $pagination): int => strlen(longInvoice($pagination)->output()),
         [true, false, true]
     );
 
@@ -105,7 +118,7 @@ it('keeps pagination settings per invoice within one request', function () {
 
 it('renders a local image and a data URI image', function () {
     $png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-    $output = PDF::generate(Invoice::make()->logo($png)->addItem('A', 1, 1, '-', $png))->output();
+    $output = Invoice::make()->logo($png)->addItem('A', 1, 1, null, $png)->output();
 
     expect($output)->toStartWith('%PDF');
 });
@@ -114,11 +127,34 @@ it('renders a logo stored under public_path through the chroot', function () {
     $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
     file_put_contents(public_path('logo-test.png'), $png);
 
-    $withLogo = PDF::generate(Invoice::make()->logo('logo-test.png')->addItem('A', 1))->output();
-    $without = PDF::generate(Invoice::make()->addItem('A', 1))->output();
+    $withLogo = Invoice::make()->logo('logo-test.png')->addItem('A', 1)->output();
+    $without = Invoice::make()->addItem('A', 1)->output();
     unlink(public_path('logo-test.png'));
 
     expect($withLogo)->toStartWith('%PDF')->and(strlen($withLogo))->toBeGreaterThan(strlen($without));
+});
+
+it('configures dompdf securely from the config', function () {
+    config([
+        'invoices.pdf.remote_enabled' => false,
+        'invoices.pdf.allowed_remote_hosts' => ['cdn.example.com'],
+        'invoices.pdf.chroot' => base_path(),
+    ]);
+
+    $options = pdf(Invoice::make()->addItem('A', 1))->getOptions();
+
+    expect($options->getIsPhpEnabled())->toBeFalse()
+        ->and($options->getIsRemoteEnabled())->toBeFalse()
+        ->and($options->getAllowedRemoteHosts())->toBe(['cdn.example.com'])
+        ->and($options->getChroot())->toBe([realpath(base_path())]);
+});
+
+it('defaults the chroot to the public and storage paths and keeps PHP off', function () {
+    $options = pdf(Invoice::make()->addItem('A', 1))->getOptions();
+
+    expect($options->getIsPhpEnabled())->toBeFalse()
+        ->and($options->getIsRemoteEnabled())->toBeTrue()
+        ->and($options->getChroot())->toBe([realpath(public_path()), realpath(storage_path('app'))]);
 });
 
 it('saves to a fake disk and returns the result', function () {
