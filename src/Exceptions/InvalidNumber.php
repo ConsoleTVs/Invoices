@@ -19,7 +19,8 @@ class InvalidNumber extends InvalidArgumentException
      */
     public static function for(string $field, mixed $value): self
     {
-        $shown = is_scalar($value) ? (string) $value : get_debug_type($value);
+        // var_export, because PHP 8.5 warns when NAN or INF is coerced to a string.
+        $shown = is_float($value) ? var_export($value, true) : (is_scalar($value) ? (string) $value : get_debug_type($value));
 
         return new self("The invoice {$field} [{$shown}] is not a plain number; use e.g. 8333.325 without thousands separators.");
     }
