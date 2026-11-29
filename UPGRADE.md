@@ -143,9 +143,68 @@ need the dompdf object:
 $dompdf = app(PdfRenderer::class)->render($invoice);
 ```
 
-The security settings are the ones of 1.9: PHP execution is off and TLS is verified, neither configurable. `download()`
-and `show()` still stream straight to the output and return nothing; `save($path, $disk = null)` is unchanged. 1.x
+The security settings are the ones of 1.9: PHP execution is off and TLS is verified, neither configurable.
+`save($path, $disk = null)` is unchanged. `download()` and `show()` changed, see "Responses". 1.x
 lower-cased the template name; 2.0 uses it exactly as given, so `->template('Custom')` needs a `Custom` view.
+
+## Responses: `download()` and `show()` return a response
+
+In 1.x, `download($name)` and `show($name)` streamed straight to the output and returned nothing, so nothing could
+follow them. In 2.0 they build and return an `Illuminate\Http\Response` (with `Content-Type`, `Content-Length` and
+`Content-Disposition`), which you must return from your controller. Direct streaming is gone.
+
+```php
+// Before: wrote the PDF to the output and ended the request
+$invoice->download('demo');
+
+// After
+return $invoice->download('demo');   // attachment
+return $invoice->show('demo');       // inline, also ->stream()
+return $invoice;                     // inline, the invoice is Responsable
+```
+
+- The name is now optional (`?string`) and `.pdf` is appended when missing (1.x passed it to dompdf as is, which
+  added it too). Without a name the file is called after the heading and number (`invoice-4021.pdf`); set one for all
+  outputs with `->filename('name')`.
+- Code that called `ob_start()` around them, or relied on them returning `void`, must be changed.
+
+## Translations, locale and the default template
+
+- The default template is fully translated (`invoices::invoice.*`, English, Spanish, Catalan, French, German, Italian,
+  Portuguese and Dutch ship with the package). Publish them with `--tag=invoices-translations`. Texts that you
+  changed in a published template stay as you wrote them; re-publish and port your changes to get translations.
+- `->locale('es')` sets the locale of labels, dates and numbers while rendering; the default is the application
+  locale. Dates are now printed in that locale, so an application in Spanish prints `miercoles` where 1.x printed
+  English day names.
+- `Party::lines()` no longer hard-codes `ID: `; it takes the label (`lines(__('invoices::invoice.id'))`) and prints the
+  bare id without one. Custom templates that call `lines()` must pass the label.
+- Amounts are printed by `$invoice->money($amount)`: with `ext-intl`, in the locale's currency format
+  (`1.234,50 €` for Spanish) instead of `1,234.50 €`; without it, as before. Custom templates keep working with
+  `format()` and `currencySymbol`; switch to `money()` to get the new formatting.
+- `Invoice::$name` is now `?string`, null by default, and the heading is the translated name of the document type.
+  Use `$invoice->heading()` in templates. `make('Invoice')` still prints exactly `Invoice`; omit the argument to
+  translate.
+- Percentage taxes are calculated on the tax base (subtotal minus discounts plus taxable fees); without discounts and
+  fees that is the subtotal, as before.
+
+## Font: Helvetica replaces DejaVu Sans
+
+The default template now uses `Helvetica` (a PDF core font, nothing embedded: PDFs are about a third of the size,
+issue #53). It covers Latin alphabets only. **If you print Cyrillic, Greek, Arabic, Hebrew, CJK or other non-Latin
+text, set the font back**:
+
+```php
+'font' => 'DejaVu Sans',          // config/invoices.php
+$invoice->font('DejaVu Sans');    // or per invoice
+```
+
+The page numbers ("1 of 3") use the invoice font too.
+
+## Dependencies
+
+`illuminate/contracts`, `illuminate/http` and `illuminate/translation` are now required (they are part of every Laravel
+application). `ext-intl` and `illuminate/mail` are suggested: the first for currency formatting, the second to attach an
+invoice to an email.
 
 ## Templates
 
@@ -167,11 +226,15 @@ php artisan vendor:publish --tag=invoices-views --force
 | `$invoice->subTotalPriceFormatted()` | `$invoice->formattedSubtotal()` |
 | `@foreach($invoice->tax_rates as $rate)` with `$rate['name']` | `@foreach($invoice->taxRates as $rate)` with `$rate->name`, `$rate->rate`, `$rate->type` |
 | `$invoice->taxPriceFormatted((object) $rate)` | `$invoice->format($invoice->tax($rate))` |
+| `$invoice->name` | `$invoice->heading()` |
+| `$invoice->formatMoney($x).' '.$symbol` | `$invoice->money($x)` |
+| hard-coded English labels | `__('invoices::invoice.<key>')` |
 
 ## Config
 
 - Keys and their meaning are unchanged. `business_details.location` is now called `address` (the old key is accepted).
 - `tax_rates` defaults to an empty list (see "Tax rates").
+- New `font` key (default `Helvetica`), see "Font". Old configs get the default.
 - The `paper` key may also be a `[0, 0, width, height]` array.
 - An unknown `currency`, out of range `decimals` or invalid `orientation` in the config throws as soon as an invoice is
   created, not when it is rendered.
@@ -180,7 +243,8 @@ php artisan vendor:publish --tag=invoices-views --force
 
 Errors are specific classes under `ConsoleTVs\Invoices\Exceptions`, all extending `InvalidArgumentException`, so
 existing `catch (InvalidArgumentException)` blocks keep working: `InvalidNumber`, `InvalidDecimals`,
-`InvalidOrientation`, `InvalidItem`, `UnknownCurrency` and `UnknownTaxType`. Currency codes are validated by
+`InvalidOrientation`, `InvalidItem`, `UnknownCurrency`, `UnknownTaxType`, `InvalidDirection`, `InvalidFont` and
+`InvalidAdjustment`. Currency codes are validated by
 `currency()` (case insensitive, stored upper case) instead of when the PDF is rendered.
 
 ## New in 2.0
@@ -188,5 +252,9 @@ existing `catch (InvalidArgumentException)` blocks keep working: `InvalidNumber`
 - `Invoice::make()` also through the `ConsoleTVs\Invoices\Facades\Invoice` facade (import it with `use`; no global alias is registered, to avoid clashing with an app's own `Invoice` model) and the `InvoiceFactory` container binding.
 - `output()`: the raw PDF bytes.
 - `Invoice` is `Macroable`, `Conditionable` (`->when()`) and `Tappable`.
-- Publish tags `invoices-config` and `invoices-views`; `invoices` still publishes both.
+- Publish tags `invoices-config`, `invoices-views` and `invoices-translations`; `invoices` still publishes all.
+- Laravel integration: `Responsable`, `Htmlable` (`toHtml()`) and `Attachable` (`->attach($invoice)`), `filename()`.
+- `locale()`, `direction()` (right to left), `font()`, `stamp()` / `paid()` / `void()`.
+- `discount()`, `fee()`, `taxBase()`, `discountTotal()`, `feeTotal()`; `Invoice::quote()`, `receipt()`,
+  `creditNote()`, `proforma()` and `type()`.
 - `Item`, `TaxRate` and `Party` value objects; `TaxType`, `Orientation` and `Paper` enums.

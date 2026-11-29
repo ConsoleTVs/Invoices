@@ -246,8 +246,8 @@ it('supports conditionable, tappable and macros', function () {
 
     expect($invoice->notes)->toBe('yes')->and($invoice->footnote)->toBe('tapped');
 
-    Invoice::macro('paid', fn () => $this->notes('PAID'));
-    expect(Invoice::make()->paid()->notes)->toBe('PAID');
+    Invoice::macro('shout', fn () => $this->notes('LOUD'));
+    expect(Invoice::make()->shout()->notes)->toBe('LOUD');
 });
 
 it('can be extended', function () {
@@ -261,7 +261,7 @@ it('can be extended', function () {
         }
     };
 
-    expect($child::make()->name)->toBe('Invoice')
+    expect($child::make()->heading())->toBe('Invoice')
         ->and($child->renamed()->name)->toBe('Child');
 });
 

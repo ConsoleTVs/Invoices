@@ -6,25 +6,7 @@ declare(strict_types=1);
 
 use Carbon\Carbon;
 use ConsoleTVs\Invoices\Invoice;
-use ConsoleTVs\Invoices\PdfRenderer;
 use Illuminate\Support\Facades\Storage;
-
-/** Render an invoice to a laid out dompdf document through the container's renderer. */
-function pdf(Invoice $invoice): Dompdf\Dompdf
-{
-    return app(PdfRenderer::class)->render($invoice);
-}
-
-/** Build an invoice with enough items to need several pages. */
-function longInvoice(bool $pagination): Invoice
-{
-    $invoice = Invoice::make()->withPagination($pagination);
-    foreach (range(1, 120) as $i) {
-        $invoice->addItem("Item $i", 1.5, 2, $i);
-    }
-
-    return $invoice;
-}
 
 it('renders dates, items and totals in the default template', function () {
     $html = html(
@@ -40,12 +22,12 @@ it('renders dates, items and totals in the default template', function () {
     expect($html)
         ->toContain('Wednesday 4 March 2026')
         ->toContain('Sunday 5 April 2026')
-        ->toContain('Invoice #: </b> 77')
+        ->toContain('<b>Number:</b> 77')
         ->toContain('Widget')->toContain('W-1')->toContain('Blue one')
-        ->toContain('10.25 €')->toContain('20.50 €')
-        ->toContain('23.50 €')       // subtotal
-        ->toContain('VAT (21%)')->toContain('4.94 €')
-        ->toContain('28.44 €')       // total
+        ->toContain('€10.25')->toContain('€20.50')
+        ->toContain('€23.50')       // subtotal
+        ->toContain('VAT (21%)')->toContain('€4.94')
+        ->toContain('€28.44')       // total
         ->toContain('Jane Roe')->toContain('ID: X1')->toContain('jane@example.com')
         ->not->toContain('<img');
 });
@@ -174,13 +156,4 @@ it('saves to the default disk', function () {
     Invoice::make()->addItem('A', 1)->save();
 
     Storage::disk('local')->assertExists('invoice.pdf');
-});
-
-it('streams the PDF for show and download', function () {
-    foreach (['show', 'download'] as $method) {
-        ob_start();
-        @Invoice::make()->addItem('A', 1)->$method('x');
-
-        expect(ob_get_clean())->toStartWith('%PDF');
-    }
 });

@@ -68,18 +68,27 @@ final readonly class Party
     }
 
     /**
-     * The non-empty lines to print, in display order: name, `ID: ...`, phone,
-     * email, address, `zip city country`, then the extra lines.
+     * The non-empty lines to print, in display order: name, id, phone, email,
+     * address, `zip city country`, then the extra lines.
      *
+     * The package does not hard-code any language: pass the translated label of
+     * the id (the default template passes `__('invoices::invoice.id')`) to print
+     * `ID: 12345678A`, or leave it null to print the bare id.
+     *
+     * Example:
+     *
+     *     $party->lines('NIF'); // ['Jane Doe', 'NIF: 12345678A', ...]
+     *
+     * @param  string|null  $idLabel  text printed before the id, followed by `: `.
      * @return list<string>
      */
-    public function lines(): array
+    public function lines(?string $idLabel = null): array
     {
         $locality = trim(implode(' ', array_filter([$this->zip, $this->city, $this->country])));
 
         return array_values(array_filter([
             $this->name,
-            $this->id === null ? null : 'ID: '.$this->id,
+            $this->id === null || $idLabel === null ? $this->id : $idLabel.': '.$this->id,
             $this->phone,
             $this->email,
             $this->address,

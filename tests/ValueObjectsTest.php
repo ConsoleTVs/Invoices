@@ -69,9 +69,10 @@ it('lists the lines of a party in display order', function () {
         'extra' => ['VAT: ES1', '', 'Floor 2'],
     ]);
 
-    expect($party->lines())->toBe([
+    expect($party->lines('ID'))->toBe([
         'Jane Doe', 'ID: 12345678A', '+34 123', 'jane@example.com', 'Unknown Street 1st', '08241 Manresa Spain', 'VAT: ES1', 'Floor 2',
-    ])->and($party->address)->toBe('Unknown Street 1st');
+    ])->and($party->address)->toBe('Unknown Street 1st')
+        ->and($party->lines()[1])->toBe('12345678A');
 });
 
 it('skips blank and partial party fields', function () {

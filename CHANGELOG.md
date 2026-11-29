@@ -1,8 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [2.0.0] - 2026-11-29
 
-### 2.0.0 (breaking)
+Breaking release.
 
 See [UPGRADE.md](UPGRADE.md) for every change with before and after code.
 
@@ -23,7 +23,26 @@ See [UPGRADE.md](UPGRADE.md) for every change with before and after code.
 * The default `tax_rates` config is an empty list; the blank placeholder rate of 1.x configs is ignored.
 * The default template uses the new API and prints an item description when there is one.
 
+* `download()` and `show()` return an `Illuminate\Http\Response` instead of streaming to the output; `stream()` is an
+  alias. The name is optional and `.pdf` is appended.
+* The default font is `Helvetica` instead of `DejaVu Sans` (much smaller PDFs). Non-Latin scripts need `font('DejaVu Sans')`.
+* The default template is translated and prints dates and, with `ext-intl`, amounts in the invoice locale. `Invoice::$name`
+  is nullable (use `heading()`), `Party::lines()` takes the id label.
+* Percentage taxes are calculated on the tax base (subtotal minus discounts plus taxable fees).
+* Requires `illuminate/contracts`, `illuminate/http` and `illuminate/translation`; suggests `ext-intl` and `illuminate/mail`.
+
 #### Added
+
+* Laravel integration: the invoice is `Responsable`, `Htmlable` (`toHtml()`) and `Attachable` (`->attach($invoice)` in
+  Mailables and notifications); `filename()`.
+* Translations for English, Spanish, Catalan, French, German, Italian, Portuguese and Dutch, the `invoices-translations`
+  publish tag and `locale()`.
+* Locale aware currency formatting (`money()`, `Number::currency()` with an exact fallback beyond float precision) and dates.
+* `font()` and the `font` config key; `direction()` and automatic right to left layout for `ar`, `fa`, `he`, `ur`.
+* `discount()` and `fee()` (taxable or not) with `discountTotal()`, `feeTotal()` and `taxBase()`.
+* Document types (`Invoice::quote()`, `receipt()`, `creditNote()`, `proforma()`, `type()`) and status stamps
+  (`stamp()`, `paid()`, `void()`).
+* Exceptions `InvalidDirection`, `InvalidFont` and `InvalidAdjustment`.
 
 * `Item`, `TaxRate` and `Party` value objects (with `fromArray()` factories, so arrays keep working); `TaxType`,
   `Orientation` and `Paper` enums.
@@ -35,6 +54,8 @@ See [UPGRADE.md](UPGRADE.md) for every change with before and after code.
 * `UPGRADE.md`, `AGENTS.md`, `CONTRIBUTING.md`, issue and pull request templates.
 
 #### Removed
+
+* The stale `docs/1/readme.md`.
 
 * The snake_case methods, `formatCurrency()`, `detailLines()`, `isPlaceholderTaxRate()`, `Classes\PDF` and
   `Traits\Setters`.

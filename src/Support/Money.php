@@ -27,6 +27,12 @@ final class Money
     public const int MAX_DECIMALS = 20;
 
     /**
+     * Significant digits an IEEE 754 double keeps exactly when printed back as a
+     * decimal (`DBL_DIG`).
+     */
+    public const int FLOAT_SAFE_DIGITS = 15;
+
+    /**
      * Normalise a user supplied number to a plain decimal string bcmath accepts.
      *
      * Ints, floats (including ones whose string form is scientific, `1.0E-5`)
@@ -105,6 +111,45 @@ final class Money
     public static function add(string $a, string $b, int $decimals): string
     {
         return bcadd($a, $b, $decimals);
+    }
+
+    /**
+     * Subtract two amounts that are already rounded to `$decimals`.
+     *
+     * @param  numeric-string  $a
+     * @param  numeric-string  $b
+     * @return numeric-string exactly `$decimals` decimals.
+     */
+    public static function subtract(string $a, string $b, int $decimals): string
+    {
+        return bcsub($a, $b, $decimals);
+    }
+
+    /**
+     * Flip the sign of an amount, used to print discounts as negative lines.
+     * Zero stays unsigned, so `'0.00'` never becomes `'-0.00'`.
+     *
+     * @param  numeric-string  $value
+     * @return numeric-string
+     */
+    public static function negate(string $value): string
+    {
+        $scale = self::scale($value);
+
+        return bccomp($value, '0', $scale) === 0 ? $value : bcmul($value, '-1', $scale);
+    }
+
+    /**
+     * Whether a decimal string survives a trip through a float unchanged, which
+     * is the case up to [FLOAT_SAFE_DIGITS] significant digits. Locale aware
+     * formatters (`Number::currency()`) only take floats, so anything longer
+     * has to be formatted by [format()] instead of silently losing digits.
+     *
+     * @param  numeric-string  $value
+     */
+    public static function fitsFloat(string $value): bool
+    {
+        return strlen(ltrim(str_replace(['-', '.'], '', $value), '0')) <= self::FLOAT_SAFE_DIGITS;
     }
 
     /**
