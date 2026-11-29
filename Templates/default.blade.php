@@ -83,12 +83,14 @@
     <body>
         <header>
             <div style="position:absolute; left:0pt; width:250pt;">
-                <img class="img-rounded" height="{{ $invoice->logo_height }}" src="{{ $invoice->logo }}">
+                @if($invoice->logo)
+                    <img class="img-rounded" height="{{ $invoice->logo_height }}" src="{{ $invoice->resolveImageUrl($invoice->logo) }}">
+                @endif
             </div>
             <div style="margin-left:300pt;">
-                <b>Date: </b> {{ $invoice->date->formatLocalized('%A %d %B %Y') }}<br />
+                <b>Date: </b> {{ $invoice->formatDate($invoice->date) }}<br />
                 @if ($invoice->due_date)
-                    <b>Due date: </b>{{ $invoice->due_date->formatLocalized('%A %d %B %Y') }}<br />
+                    <b>Due date: </b>{{ $invoice->formatDate($invoice->due_date) }}<br />
                 @endif
                 @if ($invoice->number)
                     <b>Invoice #: </b> {{ $invoice->number }}
@@ -105,12 +107,9 @@
                     <div class="panel panel-default">
                         <div class="panel-body">
                             {!! $invoice->business_details->count() == 0 ? '<i>No business details</i><br />' : '' !!}
-                            {{ $invoice->business_details->get('name') }}<br />
-                            ID: {{ $invoice->business_details->get('id') }}<br />
-                            {{ $invoice->business_details->get('phone') }}<br />
-                            {{ $invoice->business_details->get('location') }}<br />
-                            {{ $invoice->business_details->get('zip') }} {{ $invoice->business_details->get('city') }}
-                            {{ $invoice->business_details->get('country') }}<br />
+                            @foreach($invoice->detailLines($invoice->business_details) as $line)
+                                {{ $line }}<br />
+                            @endforeach
                         </div>
                     </div>
                 </div>
@@ -119,12 +118,9 @@
                     <div class="panel panel-default">
                         <div class="panel-body">
                             {!! $invoice->customer_details->count() == 0 ? '<i>No customer details</i><br />' : '' !!}
-                            {{ $invoice->customer_details->get('name') }}<br />
-                            ID: {{ $invoice->customer_details->get('id') }}<br />
-                            {{ $invoice->customer_details->get('phone') }}<br />
-                            {{ $invoice->customer_details->get('location') }}<br />
-                            {{ $invoice->customer_details->get('zip') }} {{ $invoice->customer_details->get('city') }}
-                            {{ $invoice->customer_details->get('country') }}<br />
+                            @foreach($invoice->detailLines($invoice->customer_details) as $line)
+                                {{ $line }}<br />
+                            @endforeach
                         </div>
                     </div>
                 </div>
@@ -137,7 +133,9 @@
                         @if($invoice->shouldDisplayImageColumn())
                             <th>Image</th>
                         @endif
-                        <th>ID</th>
+                        @if($invoice->shouldDisplayIdColumn())
+                            <th>ID</th>
+                        @endif
                         <th>Item Name</th>
                         <th>Price</th>
                         <th>Amount</th>
@@ -149,12 +147,14 @@
                         <tr>
                             <td>{{ $loop->iteration }}</td>
                             @if($invoice->shouldDisplayImageColumn())
-                                <td>@if(!is_null($item->get('imageUrl'))) <img src="{{ url($item->get('imageUrl')) }}" />@endif</td>
+                                <td>@if(!is_null($item->get('imageUrl'))) <img src="{{ $invoice->resolveImageUrl($item->get('imageUrl')) }}" />@endif</td>
                             @endif
-                            <td>{{ $item->get('id') }}</td>
+                            @if($invoice->shouldDisplayIdColumn())
+                                <td>{{ $item->get('id') }}</td>
+                            @endif
                             <td>{{ $item->get('name') }}</td>
-                            <td>{{ $item->get('price') }} {{ $invoice->formatCurrency()->symbol }}</td>
-                            <td>{{ $item->get('ammount') }}</td>
+                            <td>{{ $invoice->formatMoney($item->get('price')) }} {{ $invoice->formatCurrency()->symbol }}</td>
+                            <td>{{ $item->get('amount') }}</td>
                             <td>{{ $item->get('totalPrice') }} {{ $invoice->formatCurrency()->symbol }}</td>
                         </tr>
                     @endforeach
@@ -204,13 +204,5 @@
                 </div>
             @endif
         </main>
-
-        <!-- Page count -->
-        <script type="text/php">
-            if (isset($pdf) && $GLOBALS['with_pagination'] && $PAGE_COUNT > 1) {
-                $pageText = "{PAGE_NUM} of {PAGE_COUNT}";
-                $pdf->page_text(($pdf->get_width()/2) - (strlen($pageText) / 2), $pdf->get_height()-20, $pageText, $fontMetrics->get_font("DejaVu Sans, Arial, Helvetica, sans-serif", "normal"), 7, array(0,0,0));
-            }
-        </script>
     </body>
 </html>

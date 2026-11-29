@@ -11,7 +11,9 @@
 namespace ConsoleTVs\Invoices\Traits;
 
 use Carbon\Carbon;
+use DateTimeInterface;
 use Illuminate\Support\Collection;
+use InvalidArgumentException;
 
 /**
  * This is the Setters trait.
@@ -65,6 +67,12 @@ trait Setters
     {
         $this->decimals = $decimals;
 
+        // Line totals are stored when the item is added; re-derive them so
+        // calling decimals() after addItem() still produces numbers that add up.
+        $this->items->each(function ($item) {
+            $item->put('totalPrice', $this->formatMoney($this->lineTotal($item['price'], $item['amount'])));
+        });
+
         return $this;
     }
 
@@ -89,13 +97,13 @@ trait Setters
      *
      * @method date
      *
-     * @param Carbon $date
+     * @param DateTimeInterface $date any date object; converted to Carbon.
      *
      * @return self
      */
-    public function date(Carbon $date)
+    public function date(DateTimeInterface $date)
     {
-        $this->date = $date;
+        $this->date = Carbon::instance($date);
 
         return $this;
     }
@@ -185,13 +193,14 @@ trait Setters
      *
      * @method due_date
      *
-     * @param Carbon $due_date
+     * @param DateTimeInterface|null $due_date any date object (converted to
+     *                                         Carbon), or null to remove the due date.
      *
      * @return self
      */
-    public function due_date(Carbon $due_date = null)
+    public function due_date(?DateTimeInterface $due_date = null)
     {
-        $this->due_date = $due_date;
+        $this->due_date = $due_date === null ? null : Carbon::instance($due_date);
         return $this;
     }
 
@@ -225,6 +234,99 @@ trait Setters
         return $this;
     }
 
+    /**
+     * Set the paper size and orientation used for the PDF.
+     *
+     * Example:
+     *
+     *     Invoice::make()->paper('a4');
+     *     Invoice::make()->paper('a4', 'landscape');
+     *
+     * @method paper
+     *
+     * @param string|array $size        a dompdf paper name (`a4`, `letter`, ...) or a `[0, 0, w, h]` array in points.
+     * @param string       $orientation `portrait` or `landscape`.
+     *
+     * @return self
+     */
+    public function paper($size, $orientation = 'portrait')
+    {
+        $this->paper = $size;
+        $this->orientation = $orientation;
 
-    
+        return $this;
+    }
+
+    /**
+     * Replace all the tax rates of this invoice.
+     *
+     * Each rate is an array with `name`, `tax` and `tax_type` (`percentage`
+     * or `fixed`). Pass an empty array to remove the config default rate.
+     *
+     * Example:
+     *
+     *     $invoice->taxRates([
+     *         ['name' => 'VAT', 'tax' => 21, 'tax_type' => 'percentage'],
+     *         ['name' => 'Shipping', 'tax' => 5, 'tax_type' => 'fixed'],
+     *     ]);
+     *
+     * @method taxRates
+     *
+     * @param array $rates
+     *
+     * @return self
+     */
+    public function taxRates(array $rates)
+    {
+        $this->tax_rates = [];
+
+        foreach ($rates as $rate) {
+            $this->taxRate($rate['name'] ?? '', $rate['tax'] ?? 0, $rate['tax_type'] ?? 'percentage');
+        }
+
+        return $this;
+    }
+
+    /**
+     * Snake case alias of [taxRates()].
+     *
+     * @method tax_rates
+     *
+     * @param array $rates
+     *
+     * @return self
+     */
+    public function tax_rates(array $rates)
+    {
+        return $this->taxRates($rates);
+    }
+
+    /**
+     * Add one tax rate to the ones already present (including the config default).
+     *
+     * Example:
+     *
+     *     $invoice->taxRates([])->taxRate('VAT', 21);
+     *     $invoice->taxRate('Handling', 2.5, 'fixed');
+     *
+     * @method taxRate
+     *
+     * @param string           $name
+     * @param int|float|string $tax  a percentage, or a fixed amount.
+     * @param string           $type `percentage` or `fixed`.
+     *
+     * @throws InvalidArgumentException when the type is neither `percentage` nor `fixed`.
+     *
+     * @return self
+     */
+    public function taxRate(string $name, $tax, string $type = 'percentage')
+    {
+        if (! in_array($type, ['percentage', 'fixed'], true)) {
+            throw new InvalidArgumentException("Unknown tax type [$type]; use 'percentage' or 'fixed'.");
+        }
+
+        $this->tax_rates[] = ['name' => $name, 'tax' => $tax, 'tax_type' => $type];
+
+        return $this;
+    }
 }
