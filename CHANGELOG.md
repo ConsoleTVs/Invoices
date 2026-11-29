@@ -28,7 +28,7 @@ See [UPGRADE.md](UPGRADE.md) for every change with before and after code.
 * `Item`, `TaxRate` and `Party` value objects (with `fromArray()` factories, so arrays keep working); `TaxType`,
   `Orientation` and `Paper` enums.
 * `addItems()`, `output()`, `logo($url, $height)`, `Party` `email` and `extra` lines, item `description`.
-* `Invoice` facade (auto-discovered alias), `InvoiceFactory`, `Macroable`, `Conditionable` and `Tappable`.
+* `ConsoleTVs\Invoices\Facades\Invoice` facade (no global alias), `InvoiceFactory`, `Macroable`, `Conditionable` and `Tappable`.
 * Publish tags `invoices-config` and `invoices-views` (`invoices` still publishes both).
 * Specific exceptions under `Exceptions\`, all `InvalidArgumentException`s.
 * PHPStan level 9 (Larastan) and Pint, run in CI; CI on PHP 8.4 to 8.6 with Laravel 12 and 13.

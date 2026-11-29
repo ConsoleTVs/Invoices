@@ -16,7 +16,7 @@ history (see `UPGRADE.md`).
 | `src/Exceptions/` | One class per failure, each extends `InvalidArgumentException` and has a named constructor (`::for()`). |
 | `src/Support/Money.php` | All decimal math (see "Money rules"). `src/Support/Currencies.php` reads `resources/currencies.json` once per process. |
 | `src/PdfRenderer.php` | Blade view to dompdf to bytes. Bound in the container by the provider, configured from `invoices.pdf.*`. |
-| `src/InvoiceFactory.php`, `src/Facades/Invoice.php` | Container-bound factory and its facade (`Invoice::make()`). |
+| `src/InvoiceFactory.php`, `src/Facades/Invoice.php` | Container-bound factory and its facade (`Invoice::make()` after `use ConsoleTVs\Invoices\Facades\Invoice;`; deliberately no auto-discovered global alias, apps often have their own `Invoice` model). |
 | `src/Classes/Invoice.php` | Only a `class_alias` to `ConsoleTVs\Invoices\Invoice`, for 1.x imports. Deprecated, removed in 3.0. |
 | `src/InvoicesServiceProvider.php` | Merges config, loads views (`invoices::` namespace), binds renderer and factory, publish tags `invoices-config`, `invoices-views`, `invoices`. |
 | `config/invoices.php` | Defaults. Keys keep their 1.x meaning. |
@@ -74,6 +74,6 @@ composer analyse   # PHPStan level 9 (Larastan), no baseline
 composer lint      # Pint, check only; `composer lint:fix` rewrites files
 ```
 
-CI (`.github/workflows/tests.yml`) runs the tests on PHP 8.4, 8.5 and 8.6 (8.6 is allowed to fail) with Laravel 12 and
-13 plus a prefer-lowest leg, and PHPStan and Pint as separate jobs. `ci-passed` is the single required check.
+CI (`.github/workflows/tests.yml`) runs the tests on PHP 8.4, 8.5 and 8.6 with Laravel 12 and 13 (8.6 x 12 is excluded:
+its dependencies do not resolve) plus a prefer-lowest leg, and PHPStan and Pint as separate jobs. `ci-passed` is the single required check.
 The legacy StyleCI checks are dead webhooks; ignore them.

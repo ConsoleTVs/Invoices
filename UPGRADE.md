@@ -185,7 +185,7 @@ existing `catch (InvalidArgumentException)` blocks keep working: `InvalidNumber`
 
 ## New in 2.0
 
-- `Invoice::make()` also through the `Invoice` facade (auto-discovered alias) and the `InvoiceFactory` container binding.
+- `Invoice::make()` also through the `ConsoleTVs\Invoices\Facades\Invoice` facade (import it with `use`; no global alias is registered, to avoid clashing with an app's own `Invoice` model) and the `InvoiceFactory` container binding.
 - `output()`: the raw PDF bytes.
 - `Invoice` is `Macroable`, `Conditionable` (`->when()`) and `Tappable`.
 - Publish tags `invoices-config` and `invoices-views`; `invoices` still publishes both.

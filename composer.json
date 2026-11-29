@@ -62,10 +62,7 @@
         "laravel": {
             "providers": [
                 "ConsoleTVs\\Invoices\\InvoicesServiceProvider"
-            ],
-            "aliases": {
-                "Invoice": "ConsoleTVs\\Invoices\\Facades\\Invoice"
-            }
+            ]
         }
     },
     "config": {

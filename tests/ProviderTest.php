@@ -27,10 +27,10 @@ it('makes invoices through the facade', function () {
         ->and($invoice->output())->toStartWith('%PDF');
 });
 
-it('registers the Invoice alias through package discovery', function () {
+it('registers the provider through package discovery but no global alias', function () {
     $composer = json_decode((string) file_get_contents(__DIR__.'/../composer.json'), true);
 
-    expect($composer['extra']['laravel']['aliases']['Invoice'])->toBe(InvoiceFacade::class)
+    expect($composer['extra']['laravel'])->not->toHaveKey('aliases')
         ->and($composer['extra']['laravel']['providers'])->toBe([InvoicesServiceProvider::class]);
 });
 

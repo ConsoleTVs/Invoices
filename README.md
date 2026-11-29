@@ -52,8 +52,8 @@ return $invoice->download('demo');       // sends the PDF as a download
 // or: return $invoice->show('demo');    // streams it inline in the browser
 ```
 
-`Invoice::make()` is also available through the `ConsoleTVs\Invoices\Facades\Invoice` facade (auto-discovered as the
-`Invoice` alias) and the `InvoiceFactory` container binding. Items can be passed as `Item` objects or arrays
+`Invoice::make()` is also available through the `ConsoleTVs\Invoices\Facades\Invoice` facade (`use ConsoleTVs\Invoices\Facades\Invoice;`, no global
+alias is registered so it cannot clash with your own `Invoice` model) and the `InvoiceFactory` container binding. Items can be passed as `Item` objects or arrays
 (`addItem(['name' => 'A', 'price' => 1, 'quantity' => 2])`, `addItems($rows)`), parties as `Party` objects or arrays,
 and `->when($condition, fn ($invoice) => ...)` works as everywhere in Laravel.
 

@@ -8,7 +8,8 @@ use ConsoleTVs\Invoices\InvoiceFactory;
 use Illuminate\Support\Facades\Facade;
 
 /**
- * Facade over [InvoiceFactory], auto-discovered as the `Invoice` alias.
+ * Facade over [InvoiceFactory], import it with `use ConsoleTVs\Invoices\Facades\Invoice;`. No global
+ * alias is registered, so it cannot clash with an application's own `Invoice` model.
  *
  * Example:
  *

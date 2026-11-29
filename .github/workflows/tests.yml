@@ -16,8 +16,6 @@ jobs:
   tests:
     name: PHP ${{ matrix.php }} / Laravel ${{ matrix.laravel }} / ${{ matrix.stability }}
     runs-on: ubuntu-latest
-    # A PHP version the setup action only just started to ship may fail for reasons outside this package.
-    continue-on-error: ${{ matrix.experimental || false }}
 
     strategy:
       fail-fast: false
@@ -25,14 +23,15 @@ jobs:
         php: ['8.4', '8.5', '8.6']
         laravel: ['12', '13']
         stability: [prefer-stable]
+        exclude:
+          # Laravel 12's dependencies do not resolve on PHP 8.6 yet.
+          - { php: '8.6', laravel: '12' }
         include:
           # Laravel 12 -> Testbench 10, Laravel 13 -> Testbench 11.
           - { laravel: '12', testbench: '10.*' }
           - { laravel: '13', testbench: '11.*' }
           # One lowest-dependencies run on the oldest supported combination.
           - { php: '8.4', laravel: '12', testbench: '10.*', stability: prefer-lowest }
-          # PHP 8.6 is brand new: report its result without blocking merges.
-          - { php: '8.6', experimental: true }
 
     steps:
       - uses: actions/checkout@v7
@@ -136,8 +135,7 @@ jobs:
         run: composer lint
 
   # Single stable check name for branch protection: it fails when any required
-  # job failed, was cancelled or was skipped. The experimental PHP 8.6 leg is
-  # allowed to fail through continue-on-error, so its failure never shows here.
+  # job failed, was cancelled or was skipped.
   ci-passed:
     name: ci-passed
     if: always()
