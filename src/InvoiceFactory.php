@@ -21,8 +21,12 @@ class InvoiceFactory
 {
     public function __construct(protected PdfRenderer $renderer) {}
 
-    /** Start a new invoice with the config defaults. */
-    public function make(string $name = 'Invoice'): Invoice
+    /**
+     * Start a new invoice with the config defaults.
+     *
+     * @param  string|null  $name  the heading; null prints the translated name of the document type.
+     */
+    public function make(?string $name = null): Invoice
     {
         return new Invoice($name, $this->renderer);
     }

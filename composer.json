@@ -28,10 +28,17 @@
         "php": "^8.4",
         "ext-bcmath": "*",
         "dompdf/dompdf": "^3.1.6",
+        "illuminate/contracts": "^12.0|^13.0",
         "illuminate/filesystem": "^12.0|^13.0",
+        "illuminate/http": "^12.0|^13.0",
         "illuminate/support": "^12.0|^13.0",
+        "illuminate/translation": "^12.0|^13.0",
         "illuminate/view": "^12.0|^13.0",
         "nesbot/carbon": "^3.15"
+    },
+    "suggest": {
+        "ext-intl": "Formats amounts with Number::currency() in the invoice locale (1.234,50 € instead of 1,234.50 €).",
+        "illuminate/mail": "Needed to attach an invoice to a mail: ->attach($invoice) in Mailables and notifications."
     },
     "require-dev": {
         "larastan/larastan": "^3.15",

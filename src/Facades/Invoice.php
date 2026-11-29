@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Facade;
  *
  *     Invoice::make()->addItem('Widget', 10)->save('invoice.pdf');
  *
- * @method static \ConsoleTVs\Invoices\Invoice make(string $name = 'Invoice') Start a new invoice with the config defaults.
+ * @method static \ConsoleTVs\Invoices\Invoice make(?string $name = null) Start a new invoice with the config defaults.
  *
  * @see InvoiceFactory
  */

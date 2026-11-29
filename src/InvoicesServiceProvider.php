@@ -8,10 +8,11 @@ use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Registers the config, the views, the PDF renderer and the invoice factory.
+ * Registers the config, the views, the translations, the PDF renderer and the
+ * invoice factory.
  *
- * Publish tags: `invoices-config`, `invoices-views`, and `invoices` for both
- * (kept from 1.x).
+ * Publish tags: `invoices-config`, `invoices-views`, `invoices-translations`,
+ * and `invoices` for all three (kept from 1.x).
  *
  * Example:
  *
@@ -46,10 +47,11 @@ class InvoicesServiceProvider extends ServiceProvider
         $this->app->bind(InvoiceFactory::class);
     }
 
-    /** Load the views and declare what can be published. */
+    /** Load the views and translations (`invoices::invoice.*`) and declare what can be published. */
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'invoices');
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'invoices');
 
         if (!$this->app->runningInConsole()) {
             return;
@@ -58,8 +60,11 @@ class InvoicesServiceProvider extends ServiceProvider
         $config = [__DIR__.'/../config/invoices.php' => config_path('invoices.php')];
         $views = [__DIR__.'/../resources/views' => resource_path('views/vendor/invoices')];
 
+        $translations = [__DIR__.'/../lang' => lang_path('vendor/invoices')];
+
         $this->publishes($config, 'invoices-config');
         $this->publishes($views, 'invoices-views');
-        $this->publishes($config + $views, 'invoices');
+        $this->publishes($translations, 'invoices-translations');
+        $this->publishes($config + $views + $translations, 'invoices');
     }
 }

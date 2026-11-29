@@ -147,11 +147,26 @@ return [
     | Date Format
     |--------------------------------------------------------------------------
     |
-    | Carbon isoFormat string used to print the invoice and due dates.
+    | Carbon isoFormat string used to print the invoice and due dates, in the
+    | invoice locale (->locale(), the application locale by default).
     |
     */
 
     'date_format' => 'dddd D MMMM YYYY',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Font
+    |--------------------------------------------------------------------------
+    |
+    | CSS font family of the document. 'Helvetica' is a PDF core font: nothing
+    | is embedded, so files are small, but it only covers Latin (Western
+    | European) text. Use 'DejaVu Sans' (bundled with dompdf, larger files) for
+    | Cyrillic, Greek and other scripts. Change it per invoice with ->font().
+    |
+    */
+
+    'font' => 'Helvetica',
 
     /*
     |--------------------------------------------------------------------------

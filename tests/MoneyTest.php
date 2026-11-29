@@ -74,3 +74,19 @@ it('formats from the decimal string without float precision loss', function (str
     ['100', 0, '100'],
     ['1000', 0, '1,000'],
 ]);
+
+it('subtracts and negates amounts without producing negative zero', function () {
+    expect(Money::subtract('10.00', '3.33', 2))->toBe('6.67')
+        ->and(Money::subtract('1.00', '2.50', 2))->toBe('-1.50')
+        ->and(Money::negate('5.00'))->toBe('-5.00')
+        ->and(Money::negate('-5.00'))->toBe('5.00')
+        ->and(Money::negate('0.00'))->toBe('0.00')
+        ->and(Money::negate('0'))->toBe('0');
+});
+
+it('knows which amounts survive a float', function () {
+    expect(Money::fitsFloat('123456789012.345'))->toBeTrue()      // 15 digits
+        ->and(Money::fitsFloat('-0.000000000000001'))->toBeTrue()   // leading zeros do not count
+        ->and(Money::fitsFloat('1234567890123.456'))->toBeFalse()   // 16 digits
+        ->and(Money::fitsFloat('12345678901234567890'))->toBeFalse();
+});

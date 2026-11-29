@@ -15,7 +15,8 @@ use Illuminate\Support\ServiceProvider;
 it('resolves the renderer and the factory from the container', function () {
     expect(app(PdfRenderer::class))->toBeInstanceOf(PdfRenderer::class)
         ->and(app(InvoiceFactory::class)->make('Quote'))->toBeInstanceOf(Invoice::class)
-        ->and(app(InvoiceFactory::class)->make('Quote')->name)->toBe('Quote');
+        ->and(app(InvoiceFactory::class)->make('Quote')->name)->toBe('Quote')
+        ->and(app(InvoiceFactory::class)->make()->heading())->toBe('Invoice');
 });
 
 it('makes invoices through the facade', function () {
@@ -42,9 +43,12 @@ it('keeps the 1.x class name working as a deprecated alias', function () {
         ->and($legacy->total())->toBe('2.00');
 });
 
-it('merges the config and loads the views', function () {
+it('merges the config and loads the views and translations', function () {
     expect(config('invoices.currency'))->toBe('EUR')
-        ->and(view()->exists('invoices::default'))->toBeTrue();
+        ->and(config('invoices.font'))->toBe('Helvetica')
+        ->and(view()->exists('invoices::default'))->toBeTrue()
+        ->and(trans('invoices::invoice.subtotal', [], 'es'))->toBe('Subtotal')
+        ->and(trans('invoices::invoice.types.quote', [], 'es'))->toBe('Presupuesto');
 });
 
 it('publishes config and views under separate and legacy tags', function () {
@@ -54,6 +58,10 @@ it('publishes config and views under separate and legacy tags', function () {
         ->and(array_values($paths('invoices-views')))->toBe([resource_path('views/vendor/invoices')])
         ->and(array_values($paths('invoices')))->toContain(config_path('invoices.php'), resource_path('views/vendor/invoices'))
         ->and(array_keys($paths('invoices-config'))[0])->toEndWith('config/invoices.php');
+
+    expect(array_values($paths('invoices-translations')))->toBe([lang_path('vendor/invoices')])
+        ->and(array_keys($paths('invoices-translations'))[0])->toEndWith('/lang')
+        ->and(array_values($paths('invoices')))->toContain(lang_path('vendor/invoices'));
 
     expect(Artisan::all())->toHaveKey('vendor:publish');
 });
