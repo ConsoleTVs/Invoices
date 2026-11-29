@@ -63,6 +63,11 @@ jobs:
           restore-keys: |
             composer-${{ runner.os }}-${{ matrix.php }}-${{ matrix.laravel }}-${{ matrix.stability }}-
 
+      - name: Allow end-of-life Laravel versions with known advisories
+        # Laravel 10 and 11 no longer receive fixes, so composer would refuse
+        # to install them. They are still tested because users run them.
+        run: composer config audit.block-insecure false
+
       - name: Select Laravel ${{ matrix.laravel }}
         run: >
           composer require --dev --no-interaction --no-update
