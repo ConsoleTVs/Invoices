@@ -31,10 +31,12 @@ return [
    |--------------------------------------------------------------------------
    |
    | This value is the default invoice logo that is going to be used in invoices.
+   | It can be an absolute URL, a path relative to public_path() or an absolute
+   | file path. Null (the default) renders no logo.
    | You can change it on each invoice individually.
    */
 
-  'logo' => 'http://i.imgur.com/t9G3rFM.png',
+  'logo' => null,
 
   /*
   |--------------------------------------------------------------------------
@@ -104,8 +106,11 @@ return [
   | This value is the default due date that is going to be used in invoices.
   | You can change it on each invoice individually.
   | You can set it null to remove the due date on all invoices.
+  | Use a relative string (like '+3 months') so it is resolved when each invoice
+  | is created, not when the config is loaded or cached; an absolute date
+  | string also works.
   */
-  'due_date' => date('M dS ,Y',strtotime('+3 months')),
+  'due_date' => '+3 months',
 
   /*
   | Default pagination parameter
@@ -124,5 +129,42 @@ return [
   | If true header will be duplicated on each page.
   */
   'duplicate_header' => false,
+
+  /*
+  | Date format
+  |--------------------------------------------------------------------------
+  |
+  | Carbon isoFormat string used to print the invoice and due dates.
+  */
+  'date_format' => 'dddd D MMMM YYYY',
+
+  /*
+  | Paper size and orientation
+  |--------------------------------------------------------------------------
+  |
+  | Any paper name known by dompdf ('letter', 'a4', ...) and 'portrait' or
+  | 'landscape'. You can change them on each invoice with ->paper().
+  */
+  'paper' => 'letter',
+
+  'orientation' => 'portrait',
+
+  /*
+  | PDF renderer security
+  |--------------------------------------------------------------------------
+  |
+  | remote_enabled:       let dompdf download remote images/CSS (logo and item
+  |                       images given as http(s) URLs). Set to false if you
+  |                       only use local files or data URIs.
+  | allowed_remote_hosts: null allows any host; an array such as
+  |                       ['cdn.example.com'] restricts remote downloads.
+  | chroot:               directories dompdf may read local files from. Null
+  |                       means [public_path(), storage_path('app')].
+  */
+  'pdf' => [
+      'remote_enabled'       => true,
+      'allowed_remote_hosts' => null,
+      'chroot'               => null,
+  ],
 
 ];

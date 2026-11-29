@@ -7,11 +7,16 @@
         "Open Source", "Customers", "PDF", "Erik Campobadal"
     ],
     "require": {
+        "php": "^8.1",
         "ext-bcmath": "*",
-        "illuminate/support": "^5.0|^6.0|^7.0|^8.0|^9.0|^10.0|^11.0",
-        "illuminate/view": "^5.0|^6.0|^7.0|^8.0|^9.0|^10.0|^11.0",
-        "nesbot/carbon": ">1.22",
-        "dompdf/dompdf": "^2.0"
+        "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
+        "illuminate/view": "^10.0|^11.0|^12.0|^13.0",
+        "nesbot/carbon": "^2.72|^3.0",
+        "dompdf/dompdf": "^3.1.6"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0",
+        "pestphp/pest": "^2.0|^3.0|^4.0"
     },
     "license": "MIT",
     "authors": [
@@ -20,17 +25,28 @@
             "email": "ConsoleTVs@gmail.com"
         }
     ],
+    "support": {
+        "issues": "https://github.com/ConsoleTVs/Invoices/issues",
+        "source": "https://github.com/ConsoleTVs/Invoices",
+        "security": "https://github.com/ConsoleTVs/Invoices/security/policy"
+    },
     "autoload": {
         "psr-4": {
             "ConsoleTVs\\Invoices\\": "."
         }
     },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "ConsoleTVs\\Invoices\\InvoicesServiceProvider"
-            ]
+    "autoload-dev": {
+        "psr-4": {
+            "ConsoleTVs\\Invoices\\Tests\\": "tests/"
         }
     },
-    "minimum-stability": "dev"
+    "scripts": {
+        "test": "pest"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
 }

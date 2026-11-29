@@ -1,8 +1,7 @@
-<p align="center"><a href="https://erik.cat/projects/invoices"><img height="250" src="http://i.imgur.com/t9G3rFM.png"></a></p>
+# Invoices
 
 <p align="center">
-<a href="https://styleci.io/repos/92863426"><img src="https://styleci.io/repos/92863426/shield?branch=master&style=flat" alt="StyleCI Status"></a>
-<a href="https://styleci.io/repos/92863426"><img src="https://img.shields.io/badge/Built_for-Laravel-orange.svg" alt="Build For Laravel"></a>
+<a href="https://github.com/ConsoleTVs/Invoices/actions/workflows/tests.yml"><img src="https://github.com/ConsoleTVs/Invoices/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
 <a href="https://packagist.org/packages/consoletvs/invoices"><img src="https://poser.pugx.org/consoletvs/invoices/d/total.svg" alt="Total Downloads"></a>
 <a href="https://packagist.org/packages/consoletvs/invoices"><img src="https://poser.pugx.org/consoletvs/invoices/v/stable.svg" alt="Latest Stable Version"></a>
 <a href="https://packagist.org/packages/consoletvs/invoices"><img src="https://poser.pugx.org/consoletvs/invoices/license.svg" alt="License"></a>
@@ -10,49 +9,123 @@
 
 ## What is Invoices?
 
-Invoices is a Laravel library that generates a PDF invoice for your customers. The PDF can be either downloaded or
-streamed in the browser. It's highly customizable and you can modify the whole output view as well.
+Invoices is a Laravel library that generates a PDF invoice for your customers. The PDF can be downloaded, streamed
+in the browser or saved to a filesystem disk. It is highly customizable and you can modify the whole output view as well.
 
-## Sample Invoice
+Requires PHP 8.1+, Laravel 10 to 13 and the `bcmath` extension.
 
-This is a sample invoice generated using this library:
-
-![Sample Invoice](https://i.gyazo.com/768f5b59791162e432f9cdfa15f017bc.png)
-
-```php
-$invoice = \ConsoleTVs\Invoices\Classes\Invoice::make()
-                ->addItem('Test Item', 10.25, 2, 1412)
-                ->addItem('Test Item 2', 5, 2, 923)
-                ->addItem('Test Item 3', 15.55, 5, 42)
-                ->addItem('Test Item 4', 1.25, 1, 923)
-                ->addItem('Test Item 5', 3.12, 1, 3142)
-                ->addItem('Test Item 6', 6.41, 3, 452)
-                ->addItem('Test Item 7', 2.86, 1, 1526)
-                ->addItem('Test Item 8', 5, 2, 923, 'https://dummyimage.com/64x64/000/fff')
-                ->number(4021)
-                ->with_pagination(true)
-                ->duplicate_header(true)
-                ->due_date(Carbon::now()->addMonths(1))
-                ->notes('Lrem ipsum dolor sit amet, consectetur adipiscing elit.')
-                ->customer([
-                    'name'      => 'Èrik Campobadal Forés',
-                    'id'        => '12345678A',
-                    'phone'     => '+34 123 456 789',
-                    'location'  => 'C / Unknown Street 1st',
-                    'zip'       => '08241',
-                    'city'      => 'Manresa',
-                    'country'   => 'Spain',
-                ])
-                ->download('demo')
-                //or save it somewhere
-                ->save('public/myinvoicename.pdf');
+```
+composer require consoletvs/invoices
 ```
 
-## Documentation
+## Usage
 
-<p align="center">
-<a href="https://erik.cat/projects/invoices"><img src="http://i.imgur.com/47WnADd.png"></a>
-</p>
+```php
+use Carbon\Carbon;
+use ConsoleTVs\Invoices\Classes\Invoice;
+
+$invoice = Invoice::make()
+    ->addItem('Test Item', 10.25, 2, 1412)
+    ->addItem('Test Item 2', 5, 2, 923)
+    ->addItem('Test Item 8', 5, 2, 924, 'https://dummyimage.com/64x64/000/fff')
+    ->number(4021)
+    ->with_pagination(true)
+    ->duplicate_header(true)
+    ->due_date(Carbon::now()->addMonths(1))
+    ->notes('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')
+    ->customer([
+        'name'      => 'Jane Doe',
+        'id'        => '12345678A',
+        'phone'     => '+34 123 456 789',
+        'location'  => 'C / Unknown Street 1st',
+        'zip'       => '08241',
+        'city'      => 'Manresa',
+        'country'   => 'Spain',
+    ]);
+
+$invoice->save('invoices/demo.pdf'); // stores it, see "Saving to a disk"
+
+return $invoice->download('demo');   // sends the PDF as a download
+// or: return $invoice->show('demo'); // streams it inline in the browser
+```
+
+`download()` and `show()` stream the PDF straight to the output, so they end the chain: call `save()` on its own
+invoice instance (or before them), not after.
+
+Prices and amounts can be ints, floats or plain decimal strings (`'8333.325'`). Strings with thousands separators
+(`'8,333.325'`) throw an `InvalidArgumentException`. Every line total is rounded half-up to the invoice `decimals`,
+the subtotal is the sum of those line totals and every tax is rounded on its own, so the numbers on the PDF always add up.
+
+## Publishing config and views
+
+```
+php artisan vendor:publish --tag=invoices
+```
+
+This copies `config/invoices.php` and the templates to `resources/views/vendor/invoices`. Pick another template with
+`->template('mytemplate')`.
+
+## Saving to a disk
+
+```php
+$invoice->save('invoices/2026-001.pdf');        // default disk
+$invoice->save('invoices/2026-001.pdf', 's3');  // named disk, returns the bool of Storage::put()
+```
+
+## Due date
+
+The default due date is `+3 months` from the moment the invoice is created (`due_date` in the config accepts any
+string Carbon can parse, a relative one such as `'+30 days'` is recommended). To remove it:
+
+```php
+$invoice->due_date(null);     // for one invoice
+// or 'due_date' => null in config/invoices.php for all of them
+```
+
+## Paper
+
+```php
+$invoice->paper('a4');
+$invoice->paper('a4', 'landscape');
+```
+
+Defaults come from the `paper` (`letter`) and `orientation` (`portrait`) config keys.
+
+## Tax rates
+
+```php
+$invoice->taxRates([
+    ['name' => 'VAT', 'tax' => 21, 'tax_type' => 'percentage'],
+    ['name' => 'Shipping', 'tax' => 5, 'tax_type' => 'fixed'],
+]);
+
+$invoice->taxRates([])->taxRate('VAT', 21);       // replace everything with one rate
+$invoice->taxRate('Handling', 2.5, 'fixed');      // add a rate to the existing ones
+```
+
+`taxRate()` appends to the existing rates but first drops the shipped config placeholder (empty name, 0 tax), so
+no blank row appears; rates you configured yourself stay. Invoices that only have the placeholder do not print a tax row.
+
+## Dates
+
+Dates are printed with Carbon's `isoFormat` using the `date_format` config key (default `dddd D MMMM YYYY`).
+`date()` and `due_date()` accept any `DateTimeInterface`.
+
+## Security
+
+Invoices uses dompdf with PHP execution in templates disabled, TLS verification enabled and file access restricted.
+Keep these in mind:
+
+* **Remote fetching.** By default dompdf may download remote images (logo, item images). If you only use local files or
+  data URIs, set `pdf.remote_enabled` to `false`; otherwise restrict it with `pdf.allowed_remote_hosts`
+  (`['cdn.example.com']`). Never put untrusted URLs in the logo or item images.
+* **Local files.** dompdf can only read files below `pdf.chroot`, which defaults to `public_path()` and
+  `storage_path('app')`. Relative item images (`img/a.png`) are resolved to a file in `public_path()`.
+* **Templates.** `<script type="text/php">` blocks are no longer executed. Page numbers ("1 of 3") are drawn by the
+  package when `with_pagination` is on and the invoice has more than one page.
+* **dompdf.** Keep `dompdf/dompdf` at ^3.1.6 or later; older versions have known vulnerabilities.
+
+Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
