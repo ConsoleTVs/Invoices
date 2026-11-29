@@ -16,29 +16,23 @@ jobs:
   tests:
     name: PHP ${{ matrix.php }} / Laravel ${{ matrix.laravel }} / ${{ matrix.stability }}
     runs-on: ubuntu-latest
+    # A PHP version the setup action only just started to ship may fail for reasons outside this package.
+    continue-on-error: ${{ matrix.experimental || false }}
 
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.1', '8.2', '8.3', '8.4', '8.5']
-        laravel: ['10', '11', '12', '13']
+        php: ['8.4', '8.5', '8.6']
+        laravel: ['12', '13']
         stability: [prefer-stable]
-        exclude:
-          # Laravel 10 supports PHP 8.1 - 8.3, 11 and 12 need 8.2+, 13 needs 8.3+.
-          - { php: '8.4', laravel: '10' }
-          - { php: '8.5', laravel: '10' }
-          - { php: '8.1', laravel: '11' }
-          - { php: '8.1', laravel: '12' }
-          - { php: '8.1', laravel: '13' }
-          - { php: '8.2', laravel: '13' }
         include:
-          # Laravel 10 -> Testbench 8, 11 -> 9, 12 -> 10, 13 -> 11.
-          - { laravel: '10', testbench: '8.*' }
-          - { laravel: '11', testbench: '9.*' }
+          # Laravel 12 -> Testbench 10, Laravel 13 -> Testbench 11.
           - { laravel: '12', testbench: '10.*' }
           - { laravel: '13', testbench: '11.*' }
           # One lowest-dependencies run on the oldest supported combination.
-          - { php: '8.1', laravel: '10', testbench: '8.*', stability: prefer-lowest }
+          - { php: '8.4', laravel: '12', testbench: '10.*', stability: prefer-lowest }
+          # PHP 8.6 is brand new: report its result without blocking merges.
+          - { php: '8.6', experimental: true }
 
     steps:
       - uses: actions/checkout@v7
@@ -63,11 +57,6 @@ jobs:
           restore-keys: |
             composer-${{ runner.os }}-${{ matrix.php }}-${{ matrix.laravel }}-${{ matrix.stability }}-
 
-      - name: Allow end-of-life Laravel versions with known advisories
-        # Laravel 10 and 11 no longer receive fixes, so composer would refuse
-        # to install them. They are still tested because users run them.
-        run: composer config audit.block-insecure false
-
       - name: Select Laravel ${{ matrix.laravel }}
         run: >
           composer require --dev --no-interaction --no-update
@@ -79,3 +68,86 @@ jobs:
 
       - name: Run tests
         run: composer test
+
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, gd, mbstring
+          coverage: none
+          tools: composer:v2
+
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-phpstan-${{ hashFiles('composer.json') }}
+          restore-keys: |
+            composer-${{ runner.os }}-phpstan-
+
+      - name: Install dependencies
+        run: composer update --prefer-stable --prefer-dist --no-interaction --no-progress
+
+      - name: Run PHPStan
+        run: composer analyse
+
+  pint:
+    name: Pint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, gd, mbstring
+          coverage: none
+          tools: composer:v2
+
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-pint-${{ hashFiles('composer.json') }}
+          restore-keys: |
+            composer-${{ runner.os }}-pint-
+
+      - name: Install dependencies
+        run: composer update --prefer-stable --prefer-dist --no-interaction --no-progress
+
+      - name: Check code style
+        run: composer lint
+
+  # Single stable check name for branch protection: it fails when any required
+  # job failed, was cancelled or was skipped. The experimental PHP 8.6 leg is
+  # allowed to fail through continue-on-error, so its failure never shows here.
+  ci-passed:
+    name: ci-passed
+    if: always()
+    needs: [tests, phpstan, pint]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify all jobs succeeded
+        run: |
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "true" ]; then
+            echo "One or more required jobs did not succeed."
+            exit 1
+          fi

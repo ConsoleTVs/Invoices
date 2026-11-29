@@ -3,21 +3,15 @@
     "description": "Generate PDF invoices for your customers in laravel",
     "type": "library",
     "keywords": [
-        "Laravel", "Invoices", "Generate", "Create",
-        "Open Source", "Customers", "PDF", "Erik Campobadal"
+        "Laravel",
+        "Invoices",
+        "Generate",
+        "Create",
+        "Open Source",
+        "Customers",
+        "PDF",
+        "Erik Campobadal"
     ],
-    "require": {
-        "php": "^8.1",
-        "ext-bcmath": "*",
-        "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
-        "illuminate/view": "^10.0|^11.0|^12.0|^13.0",
-        "nesbot/carbon": "^2.72|^3.0",
-        "dompdf/dompdf": "^3.1.6"
-    },
-    "require-dev": {
-        "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0",
-        "pestphp/pest": "^2.0|^3.0|^4.0"
-    },
     "license": "MIT",
     "authors": [
         {
@@ -30,9 +24,24 @@
         "source": "https://github.com/ConsoleTVs/Invoices",
         "security": "https://github.com/ConsoleTVs/Invoices/security/policy"
     },
+    "require": {
+        "php": "^8.4",
+        "ext-bcmath": "*",
+        "dompdf/dompdf": "^3.1.6",
+        "illuminate/filesystem": "^12.0|^13.0",
+        "illuminate/support": "^12.0|^13.0",
+        "illuminate/view": "^12.0|^13.0",
+        "nesbot/carbon": "^3.15"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.15",
+        "laravel/pint": "^1.32",
+        "orchestra/testbench": "^10.0|^11.0",
+        "pestphp/pest": "^4.0|^5.0"
+    },
     "autoload": {
         "psr-4": {
-            "ConsoleTVs\\Invoices\\": "."
+            "ConsoleTVs\\Invoices\\": "src/"
         }
     },
     "autoload-dev": {
@@ -41,7 +50,23 @@
         }
     },
     "scripts": {
-        "test": "pest"
+        "test": "pest",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "lint": "pint --test",
+        "lint:fix": "pint"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "2.x-dev"
+        },
+        "laravel": {
+            "providers": [
+                "ConsoleTVs\\Invoices\\InvoicesServiceProvider"
+            ],
+            "aliases": {
+                "Invoice": "ConsoleTVs\\Invoices\\Facades\\Invoice"
+            }
+        }
     },
     "config": {
         "sort-packages": true,

@@ -70,7 +70,7 @@
                 box-shadow: inset 0 1px 1px rgba(0,0,0,.05);
             }
         </style>
-        @if($invoice->duplicate_header)
+        @if($invoice->duplicateHeader)
             <style>
                 @page { margin-top: 140px;}
                 header {
@@ -84,13 +84,13 @@
         <header>
             <div style="position:absolute; left:0pt; width:250pt;">
                 @if($invoice->logo)
-                    <img class="img-rounded" height="{{ $invoice->logo_height }}" src="{{ $invoice->resolveImageUrl($invoice->logo) }}">
+                    <img class="img-rounded" height="{{ $invoice->logoHeight }}" src="{{ $invoice->resolveImageUrl($invoice->logo) }}">
                 @endif
             </div>
             <div style="margin-left:300pt;">
                 <b>Date: </b> {{ $invoice->formatDate($invoice->date) }}<br />
-                @if ($invoice->due_date)
-                    <b>Due date: </b>{{ $invoice->formatDate($invoice->due_date) }}<br />
+                @if ($invoice->dueDate)
+                    <b>Due date: </b>{{ $invoice->formatDate($invoice->dueDate) }}<br />
                 @endif
                 @if ($invoice->number)
                     <b>Invoice #: </b> {{ $invoice->number }}
@@ -106,8 +106,10 @@
                     <h4>Business Details:</h4>
                     <div class="panel panel-default">
                         <div class="panel-body">
-                            {!! $invoice->business_details->count() == 0 ? '<i>No business details</i><br />' : '' !!}
-                            @foreach($invoice->detailLines($invoice->business_details) as $line)
+                            @if($invoice->business->isEmpty())
+                                <i>No business details</i><br />
+                            @endif
+                            @foreach($invoice->business->lines() as $line)
                                 {{ $line }}<br />
                             @endforeach
                         </div>
@@ -117,8 +119,10 @@
                     <h4>Customer Details:</h4>
                     <div class="panel panel-default">
                         <div class="panel-body">
-                            {!! $invoice->customer_details->count() == 0 ? '<i>No customer details</i><br />' : '' !!}
-                            @foreach($invoice->detailLines($invoice->customer_details) as $line)
+                            @if($invoice->customer->isEmpty())
+                                <i>No customer details</i><br />
+                            @endif
+                            @foreach($invoice->customer->lines() as $line)
                                 {{ $line }}<br />
                             @endforeach
                         </div>
@@ -138,7 +142,7 @@
                         @endif
                         <th>Item Name</th>
                         <th>Price</th>
-                        <th>Amount</th>
+                        <th>Quantity</th>
                         <th>Total</th>
                     </tr>
                 </thead>
@@ -147,15 +151,15 @@
                         <tr>
                             <td>{{ $loop->iteration }}</td>
                             @if($invoice->shouldDisplayImageColumn())
-                                <td>@if(!is_null($item->get('imageUrl'))) <img src="{{ $invoice->resolveImageUrl($item->get('imageUrl')) }}" />@endif</td>
+                                <td>@if($item->imageUrl) <img src="{{ $invoice->resolveImageUrl($item->imageUrl) }}" />@endif</td>
                             @endif
                             @if($invoice->shouldDisplayIdColumn())
-                                <td>{{ $item->get('id') }}</td>
+                                <td>{{ $item->id }}</td>
                             @endif
-                            <td>{{ $item->get('name') }}</td>
-                            <td>{{ $invoice->formatMoney($item->get('price')) }} {{ $invoice->formatCurrency()->symbol }}</td>
-                            <td>{{ $item->get('amount') }}</td>
-                            <td>{{ $item->get('totalPrice') }} {{ $invoice->formatCurrency()->symbol }}</td>
+                            <td>{{ $item->name }}@if($item->description)<br />{{ $item->description }}@endif</td>
+                            <td>{{ $invoice->format($item->price) }} {{ $invoice->currencySymbol }}</td>
+                            <td>{{ $item->quantity }}</td>
+                            <td>{{ $invoice->format($invoice->lineTotal($item)) }} {{ $invoice->currencySymbol }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -177,22 +181,21 @@
                         <tbody>
                             <tr>
                                 <td><b>Subtotal</b></td>
-                                <td>{{ $invoice->subTotalPriceFormatted() }} {{ $invoice->formatCurrency()->symbol }}</td>
+                                <td>{{ $invoice->formattedSubtotal() }} {{ $invoice->currencySymbol }}</td>
                             </tr>
-                            @foreach($invoice->tax_rates as $tax_rate)
-                                @continue($invoice->isPlaceholderTaxRate($tax_rate))
+                            @foreach($invoice->taxRates as $taxRate)
                                 <tr>
                                     <td>
                                         <b>
-                                            {{ $tax_rate['name'].' '.($tax_rate['tax_type'] == 'percentage' ? '(' . $tax_rate['tax'] . '%)' : '') }}
+                                            {{ $taxRate->name.' '.($taxRate->type === \ConsoleTVs\Invoices\Enums\TaxType::Percentage ? '(' . $taxRate->rate . '%)' : '') }}
                                         </b>
                                     </td>
-                                    <td>{{ $invoice->taxPriceFormatted((object)$tax_rate) }} {{ $invoice->formatCurrency()->symbol }}</td>
+                                    <td>{{ $invoice->format($invoice->tax($taxRate)) }} {{ $invoice->currencySymbol }}</td>
                                 </tr>
                             @endforeach
                             <tr>
                                 <td><b>TOTAL</b></td>
-                                <td><b>{{ $invoice->totalPriceFormatted() }} {{ $invoice->formatCurrency()->symbol }}</b></td>
+                                <td><b>{{ $invoice->formattedTotal() }} {{ $invoice->currencySymbol }}</b></td>
                             </tr>
                         </tbody>
                     </table>

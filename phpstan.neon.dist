@@ -1,0 +1,18 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 9
+    paths:
+        - src
+    tmpDir: .phpstan.cache
+    ignoreErrors:
+        # The invoice template is a free form name the user may set (for example
+        # a published view), so it can never be the `view-string` Larastan wants.
+        # Rendering fails with Laravel's own "View not found" exception when a
+        # name is wrong, which is the behaviour we want.
+        -
+            identifier: argument.type
+            message: '#expects view-string, string given#'
+            path: src/PdfRenderer.php
+            count: 1

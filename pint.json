@@ -1,0 +1,16 @@
+{
+    "preset": "laravel",
+    "exclude": [
+        "resources"
+    ],
+    "rules": {
+        "binary_operator_spaces": false,
+        "fully_qualified_strict_types": false,
+        "no_superfluous_phpdoc_tags": false,
+        "not_operator_with_successor_space": false,
+        "phpdoc_align": false,
+        "phpdoc_indent": false,
+        "phpdoc_separation": false,
+        "phpdoc_trim": false
+    }
+}

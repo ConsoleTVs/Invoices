@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Upgrade guide
+    url: https://github.com/ConsoleTVs/Invoices/blob/main/UPGRADE.md
+    about: Moving from 1.x to 2.0? Every breaking change is listed there with before and after code.
+  - name: Report a security vulnerability
+    url: https://github.com/ConsoleTVs/Invoices/security/advisories/new
+    about: Please do not open a public issue for a vulnerability. Report it privately here (see SECURITY.md).

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ConsoleTVs\Invoices\Tests;
 
 use ConsoleTVs\Invoices\InvoicesServiceProvider;
@@ -10,7 +12,11 @@ use Orchestra\Testbench\TestCase as Orchestra;
  */
 abstract class TestCase extends Orchestra
 {
-    protected function getPackageProviders($app)
+    /**
+     * @param  \Illuminate\Foundation\Application  $app
+     * @return list<class-string>
+     */
+    protected function getPackageProviders($app): array
     {
         return [InvoicesServiceProvider::class];
     }
